@@ -2592,62 +2592,119 @@
       return Math.floor(diffHr / 24) + ' วันที่แล้ว';
     }
 
+    function classifyEntityGenres(rawText, popularity = 65) {
+      const text = (rawText || '').toLowerCase();
+      const results = [];
+
+      const hasHangul = /[\uAC00-\uD7AF]/.test(text);
+      const hasThai = /[\u0E00-\u0E7F]/.test(text);
+      const hasJapanese = /[\u3040-\u30FF]/.test(text);
+
+      const isKpop = hasHangul || /\b(illit|newjeans|aespa|bts|blackpink|rosé|jennie|jisoo|jung kook|jungkook|jimin|suga|agust d|j-hope|seventeen|stray kids|le sserafim|ive|twice|nct|exo|babymonster|kiss of life|riize|txt|tomorrow x together|enhypen|\(g\)i-dle|gidle|red velvet|itzy|nmixx|day6|iu|taeyeon|baekhyun|ateez|zerobaseone|boynextdoor|tws|meovv|katseye|stayc|mamamoo|shinee|bigbang|g-dragon|taeyang|2ne1|fromis_9|monsta x|got7|treasure|the boyz|wayv|super junior|snsd|apink|oh my girl|loona|triples|qwer|plave)\b/.test(text);
+      const isKrnb = /\b(dean|crush|heize|dpr ian|dpr live|bibi|zico|jay park|lee hi|epik high|loco|gray|ph-1|ash island|giriboy|sik-k|colde|offonoff|hyukoh|se so neon|jannabi|10cm|bol4|akmu|paul kim)\b/.test(text);
+
+      const isThaiPop = hasThai || /\b(jeff satur|nont tanont|bowkylion|pun|4eve|proxie|bus|billkin|pp krit|ink waruntorn|ploychompoo|urboytj|youngohm|f\.hero|milli|violette wautier|zom marie|pixxie|bamm|perses|lykn|dice|meyou|sarah salola|no one else|mirrr|serious bacon|the toys|atom chanakan|stamp|da endorphine|palmy|peck palitchoke|pop pongkool|oat pramote|wanyeai|num kala|lula|singto numchok)\b/.test(text);
+      const isThaiIndie = /\b(three man down|tilly birds|fellow fellow|slot machine|bodyslam|cocktail|potato|getsunova|safeplanet|whal & dolph|dept|polycat|anatomy rabbit|yented|scrubb|paradox|big ass|silly fools|labanoon|klear|lomosonic|taitosmith|paper planes|only monday|purpeech|freehand|landokmai|hybs|phum viphurit)\b/.test(text);
+
+      const isJpop = hasJapanese || /\b(yoasobi|fujii kaze|kenshi yonezu|ado|king gnu|official hige dandism|vaundy|mrs\. green apple|aimyon|radwimps|one ok rock|yorushika|zutomayo|creepy nuts|imase|atarashii gakko|babymetal|yuuri|back number|sekai no owari|hikaru utada|tatsuya kitani|kocchi no kento)\b/.test(text);
+
+      const isIndie = /\b(mac demarco|clairo|rex orange county|men i trust|wave to earth|keshi|daniel caesar|frank ocean|lauv|lany|joji|cigarettes after sex|the 1975|arctic monkeys|tame impala|mitski|phoebe bridgers|beabadoobee|laufey|conan gray|jeremy zucker|boy pablo|dominic fike|steve lacy|omar apollo|wallows|dayglow|girl in red|mxmtoon|cavetown|beach house|faye webster|d4vd|the marias|the marías)\b/.test(text);
+
+      const isRnb = /\b(sza|the weeknd|bruno mars|anderson \.paak|silk sonic|brent faiyaz|h\.e\.r\.|khalid|giveon|summer walker|jhené aiko|bryson tiller|victoria monét|kehlani|alicia keys|usher|chris brown|miguel|partynextdoor|tinashe|kali uchis|pinkpantheress|snoh aalegra|jorja smith|ella mai|mahalia)\b/.test(text);
+
+      const isHiphop = /\b(kendrick lamar|drake|travis scott|kanye west|tyler, the creator|j\. cole|future|metro boomin|21 savage|playboi carti|a\$ap rocky|post malone|eminem|nicki minaj|cardi b|doja cat|central cee|lil uzi vert|gunna|lil baby|jack harlow|kid cudi|mac miller|childish gambino|juice wrld|xxxtentacion|pop smoke)\b/.test(text);
+
+      const isEdm = /\b(calvin harris|martin garrix|kygo|zedd|avicii|david guetta|fred again|illenium|porter robinson|madeon|marshmello|the chainsmokers|disclosure|daft punk|peggy gou|skrillex|diplo|major lazer|alesso|tiësto|hardwell|alan walker|galantis|odesza|flume|kaytranada)\b/.test(text);
+
+      const isRock = /\b(linkin park|coldplay|imagine dragons|queen|nirvana|radiohead|green day|muse|foo fighters|oasis|paramore|bring me the horizon|maroon 5|onerepublic|fall out boy|panic! at the disco|my chemical romance|twenty one pilots|red hot chili peppers|ac\/dc|metallica|guns n' roses|bon jovi|the killers|the strokes)\b/.test(text);
+
+      const isWesternPop = /\b(taylor swift|ariana grande|billie eilish|sabrina carpenter|olivia rodrigo|dua lipa|charlie puth|shawn mendes|ed sheeran|harry styles|katy perry|lady gaga|rihanna|beyoncé|miley cyrus|selena gomez|camila cabello|troye sivan|gracie abrams|chappell roan|tate mcrae|justin bieber|sia|adele|sam smith|lorde|lana del rey|halsey|bebe rexha|ava max|anne-marie|charli xcx)\b/.test(text);
+
+      if (isKrnb) {
+        results.push({ genre: 'k-r&b / k-indie', factor: 1.0 });
+        results.push({ genre: 'k-pop', factor: 0.4 });
+      } else if (isKpop) {
+        results.push({ genre: 'k-pop', factor: 1.0 });
+        results.push({ genre: 'dance pop', factor: 0.28 });
+      }
+
+      if (isThaiIndie) {
+        results.push({ genre: 'thai indie / rock', factor: 1.0 });
+        results.push({ genre: 't-pop', factor: 0.3 });
+      } else if (isThaiPop) {
+        results.push({ genre: 't-pop', factor: 1.0 });
+      }
+
+      if (isJpop) {
+        results.push({ genre: 'j-pop', factor: 1.0 });
+      }
+      if (isIndie) {
+        results.push({ genre: 'indie pop', factor: 1.0 });
+      }
+      if (isRnb) {
+        results.push({ genre: 'r&b', factor: 1.0 });
+      }
+      if (isHiphop) {
+        results.push({ genre: 'hip-hop', factor: 1.0 });
+      }
+      if (isEdm) {
+        results.push({ genre: 'electronic / edm', factor: 1.0 });
+      }
+      if (isRock) {
+        results.push({ genre: 'rock', factor: 1.0 });
+      }
+      if (isWesternPop) {
+        results.push({ genre: 'pop', factor: 1.0 });
+      }
+
+      if (results.length === 0) {
+        results.push({
+          genre: popularity >= 72 ? 'pop' : 'alt / chill',
+          factor: 0.65
+        });
+      }
+
+      return results;
+    }
+
     function inferGenresFromMetadata(artists, tracks) {
       const scores = {};
       const addScore = (g, pts) => {
         scores[g] = (scores[g] || 0) + pts;
       };
 
-      const artistStr = artists.map(a => a.name).join(' | ').toLowerCase();
-      const trackStr = tracks.map(t => t.name + ' ' + t.artists.map(a => a.name).join(' ')).join(' | ').toLowerCase();
-      const combined = artistStr + ' ' + trackStr;
+      // Evaluate each top artist individually weighted by rank (#1 has highest weight)
+      artists.forEach((a, idx) => {
+        const rankWeight = 1.2 + ((artists.length - idx) / Math.max(1, artists.length)) * 1.4;
+        const matched = classifyEntityGenres(a.name, a.popularity || 65);
+        matched.forEach(m => addScore(m.genre, rankWeight * m.factor));
+      });
 
-      if (/[\uAC00-\uD7AF]/.test(combined) || /(illit|newjeans|aespa|bts|blackpink|rosé|jennie|lisa|jungkook|seventeen|stray kids|le sserafim|ive|twice|nct|exo|babymonster|kiss of life|riize|txt|enhypen)/.test(combined)) {
-        addScore('k-pop', 10);
-        addScore('dance pop', 6);
-      }
-      if (/[\u0E00-\u0E7F]/.test(combined) || /(jeff satur|three man down|nont tanont|tilly birds|bowkylion|fellow fellow|pun|4eve|proxie|bus|billkin|pp krit|ink waruntorn|ploychompoo|urboytj|youngohm)/.test(combined)) {
-        addScore('t-pop', 9);
-        addScore('thai indie', 5);
-      }
-      if (/(mac demarco|clairo|rex orange county|men i trust|wave to earth|keshi|daniel caesar|frank ocean|lauv|lany|joji|cigarettes after sex|the 1975|arctic monkeys|tame impala)/.test(combined)) {
-        addScore('indie pop', 8);
-        addScore('bedroom pop', 6);
-      }
-      if (/(sza|the weeknd|bruno mars|anderson .paak|brent faiyaz|h\.e\.r\.|khalid|giveon|summer walker|jhené aiko|newjeans)/.test(combined)) {
-        addScore('r&b', 7);
-        addScore('soul', 4);
-      }
-
-      const avgPop = tracks.length
-        ? tracks.reduce((s, t) => s + (t.popularity || 50), 0) / tracks.length
-        : 65;
-      addScore(avgPop >= 70 ? 'pop' : 'alt-pop', 7);
-      addScore('chill / vibe', 4);
+      // Evaluate each top track individually weighted by rank (#1 to #20)
+      tracks.forEach((t, idx) => {
+        const rankWeight = 0.8 + ((tracks.length - idx) / Math.max(1, tracks.length)) * 1.2;
+        const label = t.name + ' ' + (t.artists || []).map(a => a.name).join(' ');
+        const matched = classifyEntityGenres(label, t.popularity || 65);
+        matched.forEach(m => addScore(m.genre, rankWeight * m.factor));
+      });
 
       const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]).slice(0, 6);
       const max = sorted.length ? sorted[0][1] : 1;
       return sorted.map(([name, val]) => ({
         name,
-        pct: Math.max(24, Math.round((val / max) * 100))
+        pct: Math.max(3, Math.round((val / max) * 100))
       }));
     }
 
     function computeGenres(artists, tracks = []) {
       const counts = {};
-      artists.forEach(a => {
-        (a.genres || []).forEach(g => {
-          counts[g] = (counts[g] || 0) + 2;
+      artists.forEach((a, idx) => {
+        const rankWeight = Math.max(1, artists.length - idx);
+        (a.genres || []).forEach((g, gIdx) => {
+          const primaryBoost = Math.max(0.5, 1 - gIdx * 0.12);
+          counts[g] = (counts[g] || 0) + rankWeight * primaryBoost;
         });
       });
-
-      if (Object.keys(counts).length === 0) {
-        [...(appState.artists.medium_term || []), ...(appState.artists.long_term || [])].forEach(a => {
-          (a.genres || []).forEach(g => {
-            counts[g] = (counts[g] || 0) + 1;
-          });
-        });
-      }
 
       if (Object.keys(counts).length === 0) {
         return inferGenresFromMetadata(artists, tracks);
@@ -2657,7 +2714,7 @@
       const max = sorted.length ? sorted[0][1] : 1;
       return sorted.map(([name, count]) => ({
         name,
-        pct: Math.max(22, Math.round((count / max) * 100))
+        pct: Math.max(3, Math.round((count / max) * 100))
       }));
     }
 
